@@ -8,7 +8,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
+
   backend-build:
     runs-on: ubuntu-latest
 
@@ -32,6 +37,14 @@ jobs:
 
       - name: Build Backend Docker Image
         run: docker build -t ecommerce-backend ./
+
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Push Backend Docker Image
+        run: |
+          docker tag ecommerce-backend ghcr.io/yashwanthkumar-dev/ecommerce-backend:latest
+          docker push ghcr.io/yashwanthkumar-dev/ecommerce-backend:latest
 
 
   frontend-build:
@@ -60,3 +73,11 @@ jobs:
 
       - name: Build Frontend Docker Image
         run: docker build -t ecommerce-frontend ./
+
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Push Frontend Docker Image
+        run: |
+          docker tag ecommerce-frontend ghcr.io/yashwanthkumar-dev/ecommerce-frontend:latest
+          docker push ghcr.io/yashwanthkumar-dev/ecommerce-frontend:latest
